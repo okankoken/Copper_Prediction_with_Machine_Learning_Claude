@@ -13,6 +13,7 @@
         "2021",
         "2022",
         "2023",
+        "2024",
         "2025",
         "2026"
       ]
@@ -39,48 +40,48 @@
           "copper mine strike OR outage"
         ]
       },
-      "headlines_downloaded": 10868,
-      "headlines_kept": 6379,
+      "headlines_downloaded": 11578,
+      "headlines_kept": 6644,
       "removed": {
-        "bakırla ilgisiz": 4249,
-        "tekrar": 153,
-        "ürün / alaşım": 48,
-        "pazar raporu": 28,
-        "iş ilanı": 11
+        "bakırla ilgisiz": 4396,
+        "tekrar": 178,
+        "ürün / alaşım": 53,
+        "pazar raporu": 30,
+        "iş ilanı": 14
       },
       "first": "2017-01-03",
-      "last": "2026-11-10",
+      "last": "2026-12-07",
       "top_sources": {
-        "Mining.com": 1524,
-        "Reuters": 375,
-        "Bloomberg.com": 197,
+        "Mining.com": 1558,
+        "Reuters": 377,
+        "Bloomberg.com": 205,
         "International Mining": 172,
-        "Shanghai Metals Market": 146,
-        "BNamericas": 133,
-        "Mining Weekly": 130,
-        "Investing News Network": 111,
-        "Crux Investor": 93,
-        "Mining Technology": 88,
-        "Mining.com.au": 79,
-        "Yahoo Finance": 77
+        "BNamericas": 144,
+        "Shanghai Metals Market": 142,
+        "Mining Weekly": 134,
+        "Investing News Network": 117,
+        "Crux Investor": 95,
+        "Mining.com.au": 92,
+        "Mining Technology": 89,
+        "Yahoo Finance": 79
       }
     },
     "finbert": {
       "provider": "ProsusAI/finbert (Hugging Face)",
       "url": "https://huggingface.co/ProsusAI/finbert"
     },
-    "dekads_with_news": 319
+    "dekads_with_news": 356
   },
   "panel": {
-    "rows": 679,
+    "rows": 681,
     "columns": 169
   },
   "model": {
-    "backtest_origins": 427,
+    "backtest_origins": 429,
     "horizons": 36,
-    "predictions": 82098,
+    "predictions": 84114,
     "first_origin": "2015-01-1",
-    "last_origin": "2026-11-1",
+    "last_origin": "2026-11-3",
     "training_start": "2009-12-3",
     "inputs_macro": 144,
     "inputs_copper": 12,

@@ -116,7 +116,8 @@ GNEWS_SETS = {
 
 def fetch_google_news(last: pd.Period, log=print, folder: str = "gnews") -> int:
     """Google News headlines per month and query, cached in data/news/<folder>/<YYYY-MM>.json.
-    The newest month is always refreshed. Returns the number of failed searches."""
+    A month is re-downloaded while it may still be incomplete: if it is one of the two newest months,
+    or if its file was saved before the month ended. Returns the number of failed searches."""
     import feedparser
     queries = GNEWS_SETS[folder]
     out = NEWS / folder
@@ -124,8 +125,10 @@ def fetch_google_news(last: pd.Period, log=print, folder: str = "gnews") -> int:
     failed = 0
     for p in pd.period_range(START, last, freq="M"):
         path = out / f"{p}.json"
-        if path.exists() and p != last:
-            continue
+        if path.exists() and p < last - 1:
+            saved = pd.Timestamp(path.stat().st_mtime, unit="s")
+            if saved > (p + 1).start_time:
+                continue
         a, b = p.start_time.strftime("%Y-%m-%d"), (p + 1).start_time.strftime("%Y-%m-%d")
         items = []
         for q in queries:

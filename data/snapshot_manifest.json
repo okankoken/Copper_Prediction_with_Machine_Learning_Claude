@@ -1,32 +1,32 @@
 {
-  "taken_at_utc": "2026-11-14T21:10:53+00:00",
+  "taken_at_utc": "2026-12-07T20:56:01+00:00",
   "source_project": "train@127.0.0.1:Copper_Prediction_with_Machine_Learning",
   "source_kind": "ssh",
   "files": [
     {
       "file": "raw/macro/china_electricity_generation_monthly.csv",
-      "bytes": 20556,
-      "sha256": "7d63c68553aab53ef1c936c2b982db28441c0b4f664954a0846a52c5459e09aa"
+      "bytes": 20656,
+      "sha256": "90c7e8366e6247280f9f61ae75e02dc9e92a90d90e2ffbd519d2d431490397d8"
     },
     {
       "file": "raw/macro/china_fixed_asset_investment_monthly.csv",
-      "bytes": 22101,
-      "sha256": "3b54c7095f251f1459bc99ec8b9ad2bece512df03731051ca9537a069ce55c18"
+      "bytes": 22203,
+      "sha256": "f707b64263b5b4686235e663035c9fd5b2ad5ed6a0dec83a7b0cd8384b5a7232"
     },
     {
       "file": "raw/macro/china_industrial_output_monthly.csv",
-      "bytes": 20821,
-      "sha256": "989d8c8f4f900c876bfb2c3ac16d13081f2e6e65e88dcd79c3502a4d9d5ddecf"
+      "bytes": 20923,
+      "sha256": "107ed3a328d17af9694cde9929efa35067d3fd8981eb9358645a205f0dbd4bda"
     },
     {
       "file": "raw/macro/china_ppi_monthly.csv",
-      "bytes": 20785,
-      "sha256": "4803e309783d562a9b118316fd979d6a6d8941ed3a87c64d81407b17b6400018"
+      "bytes": 20864,
+      "sha256": "49a56c7437c648009d990e55426e51bdf60e076805b28abefcd1c6de9e4201b1"
     },
     {
       "file": "raw/macro/china_real_estate_investment_monthly.csv",
-      "bytes": 19771,
-      "sha256": "8e4140e082adbc7bdc8bce36b0c6c1ec9d1d18dcedfc3d193b4b121737f0f764"
+      "bytes": 19863,
+      "sha256": "8288c324eb3ce439f148147da567b05b101a09e4481a0c9108166e08d788d11a"
     },
     {
       "file": "raw/macro/fred_macro_monthly.csv",
@@ -40,8 +40,8 @@
     },
     {
       "file": "raw/market/china_refined_copper_monthly.csv",
-      "bytes": 19568,
-      "sha256": "7b4b1576d166c2e048ac3b45c3018b0c2f52e2782278e2d9cf5548efbdadd6a6"
+      "bytes": 19653,
+      "sha256": "1097f7f7c130647ed46cb41cc571f029a026a46172b7fd66c4f72ccb73743c19"
     },
     {
       "file": "raw/market/lme_copper_daily.csv",
