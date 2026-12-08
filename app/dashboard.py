@@ -1,9 +1,17 @@
 """Dashboard entry point:  streamlit run app/dashboard.py --server.port 8501"""
 from __future__ import annotations
 
+import importlib
+import os
+
 import streamlit as st
 
-from common import APP_NAME, data, page_setup, tr
+import common
+
+# After a git pull Streamlit re-runs the page scripts but keeps the old imported module: reload it if it changed.
+if getattr(common, "_MTIME", None) != os.path.getmtime(common.__file__):
+    common = importlib.reload(common)
+from common import APP_NAME, data, page_setup, tr  # noqa: E402
 
 st.set_page_config(page_title=APP_NAME, page_icon="🟠", layout="wide", initial_sidebar_state="expanded")
 page_setup()
