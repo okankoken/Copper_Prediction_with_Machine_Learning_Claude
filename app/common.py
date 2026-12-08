@@ -73,8 +73,7 @@ def load(stamp: float) -> dict:
                  "effects": "input_effects.csv", "newstest": "news_value_test.csv",
                  "headlines": "news_headlines_recent.csv", "headcounts": "news_headlines_monthly_counts.csv",
                  "filter": "news_filter_summary.csv", "catalog": "data_catalog.csv",
-                 "catalog_cu": "data_catalog_copper.csv", "analogs": "analog_paths.csv",
-                 "analog_info": "analog_summary.csv"}.items():
+                 "catalog_cu": "data_catalog_copper.csv"}.items():
         try:
             d[k] = pd.read_csv(OUT / f)
         except (FileNotFoundError, pd.errors.EmptyDataError):

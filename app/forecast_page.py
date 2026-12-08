@@ -48,20 +48,6 @@ fig = go.Figure()
 fig.add_trace(go.Scatter(x=hist_m["mid"], y=hist_m["avg"], name="Gerçekleşen LME bakır (aylık ort.)",
                          mode="lines", line=dict(color=TEAL, width=2.4), text=hist_m["name"],
                          hovertemplate="%{text} ortalaması: <b>%{y:,.0f} $</b><extra></extra>"))
-# realistic paths: what copper actually did after the past moments most similar to today, rescaled to
-# today's price (thin lines; the forecast is their kind of "average")
-AN, AI = D.get("analogs"), D.get("analog_info")
-if AN is not None and AI is not None and len(AN):
-    start_x = K.start(int(panel["dekad"].iloc[-1])) + (K.end(int(panel["dekad"].iloc[-1])) - K.start(int(panel["dekad"].iloc[-1]))) / 2
-    mids = dict(zip(fc["period"], fpts["mid"]))
-    for rank, g in AN.groupby("rank"):
-        who = AI.loc[AI["rank"] == rank, "analog_start_tr"].iloc[0]
-        fig.add_trace(go.Scatter(
-            x=[start_x, *[mids[p] for p in g["period"]]], y=[p0, *g["usd_t"]], mode="lines",
-            name="Benzer geçmiş dönemler", legendgroup="analogs", showlegend=bool(rank == 1),
-            line=dict(color="rgba(100,116,139,0.45)", width=1.4), text=[who] * (len(g) + 1),
-            hovertemplate="%{text} sonrası gibi: %{y:,.0f} $<extra></extra>"))
-
 # forecast: starts from the last actual month so the line is continuous
 x0, y0 = hist_m["mid"].iloc[-1], hist_m["avg"].iloc[-1]
 fig.add_trace(go.Scatter(x=[x0, *fpts["mid"]], y=[y0, *fpts["price"]], name="10 günlük tahmin",
@@ -104,16 +90,6 @@ with st.container(border=True):
     st.plotly_chart(fig, width="stretch", config={"displaylogo": False, "scrollZoom": True,
                                                   "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d"]})
 
-if AI is not None and len(AI):
-    section("Geçmişte bugüne en çok benzeyen dönemler",
-            "Son getiriler, oynaklık, LME stokları ve vadeli fark bakımından bugüne en yakın 5 an ve sonrasında "
-            "bakırın gerçekte yaptığı · grafikteki ince gri çizgiler · tahmin değil, yaşanmış örnekler")
-    kpi_cards([{"label": f"{r.analog_start_tr} sonrası", "value": pct(r.change_12m_pct),
-                "sub": f"12 ayda · 3 ay {pct(r.change_3m_pct)} · 6 ay {pct(r.change_6m_pct)} · "
-                       f"en düşük {pct(r.min_pct)} · en yüksek {pct(r.max_pct)}"}
-               for r in AI.sort_values("rank").itertuples()])
-    st.caption("Ana tahmin düz görünür çünkü olası yolların ortalamasıdır; gerçek fiyat bu örneklerdeki gibi "
-               "inip çıkar. 2008'den beri hiçbir 12 aylık dönemde fiyat %11'den az oynamadı (tipik: %26).")
 
 # ---------------------------------------------------------------- the 10-day periods, made visible
 AYLAR = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
