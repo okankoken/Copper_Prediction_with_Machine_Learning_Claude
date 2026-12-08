@@ -6,9 +6,19 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import COPPER, DOWN, MUTED, NAVY, UP, data, hero, kpi_cards, note, section, style, tr
+from common import COPPER, DOWN, MUTED, NAVY, OUT, UP, data, hero, kpi_cards, note, section, style, tr
 
-D = data()
+
+@st.cache_data
+def _read(name: str, stamp: float) -> pd.DataFrame:
+    return pd.read_csv(OUT / name)
+
+
+D = dict(data())
+for key, name in {"ll_all": "leadlag_correlations.csv", "ll_sum": "leadlag_summary.csv",
+                  "inputs_now": "model_inputs_latest.csv", "freq": "input_selection_frequency.csv"}.items():
+    if key not in D and (OUT / name).exists():          # robust to a stale shared loader after a deploy
+        D[key] = _read(name, (OUT / name).stat().st_mtime)
 man = D["manifest"]
 hero("Korelasyon · hangi veri bakırın ileriki aylarıyla ne kadar ilişkili?")
 if "ll_all" not in D or "ll_sum" not in D:
