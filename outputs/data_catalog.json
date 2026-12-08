@@ -74,16 +74,17 @@
   },
   "panel": {
     "rows": 681,
-    "columns": 169
+    "columns": 329
   },
   "model": {
     "backtest_origins": 429,
     "horizons": 36,
-    "predictions": 84114,
+    "predictions": 161334,
     "first_origin": "2015-01-1",
     "last_origin": "2026-11-3",
     "training_start": "2009-12-3",
-    "inputs_macro": 144,
+    "inputs_macro": 304,
+    "inputs_screened": 2736,
     "inputs_copper": 12,
     "inputs_news": 7
   }

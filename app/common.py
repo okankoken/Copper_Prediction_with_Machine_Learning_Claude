@@ -70,7 +70,9 @@ def pct(x, nd=1):
 def load(stamp: float) -> dict:
     d = {}
     for k, f in {"fc": "forecast_latest.csv", "metrics": "metrics_by_horizon.csv", "news": "news_sentiment.csv",
-                 "effects": "input_effects.csv", "newstest": "news_value_test.csv",
+                 "newstest": "news_value_test.csv", "ll_all": "leadlag_correlations.csv",
+                 "ll_sum": "leadlag_summary.csv", "inputs_now": "model_inputs_latest.csv",
+                 "freq": "input_selection_frequency.csv", "w_now": "model_weights_latest.csv",
                  "headlines": "news_headlines_recent.csv", "headcounts": "news_headlines_monthly_counts.csv",
                  "filter": "news_filter_summary.csv", "catalog": "data_catalog.csv",
                  "catalog_cu": "data_catalog_copper.csv"}.items():

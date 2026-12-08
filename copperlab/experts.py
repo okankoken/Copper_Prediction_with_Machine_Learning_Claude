@@ -153,7 +153,6 @@ def run_origin(t: int, F, B, S, Y, params: dict | None = None, details: bool = F
                 news = _enet(p["enet"]).fit(Ntr.values, y.loc[news_rows].values)
                 preds["enet_news"] = float(news.predict(Nt.values)[0])
 
-        preds[C.FORECAST] = float(np.mean([preds[m] for m in C.ML_EXPERTS if m in preds]))
         actual = y.loc[t]
         for model, value in preds.items():
             records.append({"origin": t, "horizon": h, "target": t + h, "model": model, "yhat": value,

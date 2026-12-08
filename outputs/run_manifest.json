@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-07T21:40:00+00:00",
+  "generated_at_utc": "2026-12-08T18:17:39+00:00",
   "run_date": "2026-12-08",
   "forecast_origin": "2026-11-3",
   "forecast_origin_tr": "21-30 Kas 2026",
@@ -18,8 +18,8 @@
     "2026-11-3"
   ],
   "news_headlines_scored": 6644,
-  "n_predictions": 84114,
-  "code_commit": "36d07ce",
+  "n_predictions": 161334,
+  "code_commit": "b3998ad",
   "config": {
     "HORIZONS": [
       1,
@@ -80,7 +80,12 @@
     "ML_EXPERTS": [
       "enet",
       "lgbm",
-      "enet_news"
+      "enet_news",
+      "enet_sel",
+      "et_sel",
+      "lgbm_sel",
+      "nn_mlp",
+      "nn_gru"
     ],
     "FORECAST": "ml",
     "DRIVER_HORIZONS": [
@@ -738,6 +743,726 @@
       "lag": 0,
       "family": "copper_miners",
       "daily": true
+    },
+    {
+      "name": "lead_stock",
+      "file": "market/lme_other_metals_daily.csv",
+      "column": "lead_stock_ton",
+      "kind": "log",
+      "lag": 0,
+      "family": "inventories",
+      "daily": true
+    },
+    {
+      "name": "tin_stock",
+      "file": "market/lme_other_metals_daily.csv",
+      "column": "tin_stock_ton",
+      "kind": "log",
+      "lag": 0,
+      "family": "inventories",
+      "daily": true
+    },
+    {
+      "name": "palladium",
+      "file": "market/palladium_daily.csv",
+      "column": "palladium_usd_per_troy_ounce",
+      "kind": "log",
+      "lag": 0,
+      "family": "precious",
+      "daily": true
+    },
+    {
+      "name": "shfe_copper",
+      "file": "market/shfe_copper_daily.csv",
+      "column": "settlement_cny_per_ton",
+      "kind": "log",
+      "lag": 0,
+      "family": "shfe",
+      "daily": true
+    },
+    {
+      "name": "shfe_open_interest",
+      "file": "market/shfe_copper_daily.csv",
+      "column": "open_interest_lots",
+      "kind": "log",
+      "lag": 0,
+      "family": "shfe",
+      "daily": true
+    },
+    {
+      "name": "shfe_volume",
+      "file": "market/shfe_copper_daily.csv",
+      "column": "volume_lots",
+      "kind": "log",
+      "lag": 0,
+      "family": "shfe",
+      "daily": true
+    },
+    {
+      "name": "baltic_dry",
+      "file": "shipping/baltic_dry_index_daily.csv",
+      "column": "baltic_dry_index",
+      "kind": "log",
+      "lag": 0,
+      "family": "shipping",
+      "daily": true
+    },
+    {
+      "name": "port_global_dry_bulk",
+      "file": "shipping/portwatch_shipping_activity_daily.csv",
+      "column": "global_dry_bulk_portcalls",
+      "kind": "log",
+      "lag": 0,
+      "family": "shipping",
+      "daily": true
+    },
+    {
+      "name": "port_global_export",
+      "file": "shipping/portwatch_shipping_activity_daily.csv",
+      "column": "global_export",
+      "kind": "log",
+      "lag": 0,
+      "family": "shipping",
+      "daily": true
+    },
+    {
+      "name": "port_copper_supply_calls",
+      "file": "shipping/portwatch_shipping_activity_daily.csv",
+      "column": "copper_supply_portcalls",
+      "kind": "log",
+      "lag": 0,
+      "family": "shipping",
+      "daily": true
+    },
+    {
+      "name": "port_copper_supply_export",
+      "file": "shipping/portwatch_shipping_activity_daily.csv",
+      "column": "copper_supply_dry_bulk_export",
+      "kind": "log",
+      "lag": 0,
+      "family": "shipping",
+      "daily": true
+    },
+    {
+      "name": "port_china_copper_import",
+      "file": "shipping/portwatch_shipping_activity_daily.csv",
+      "column": "china_copper_related_dry_bulk_import",
+      "kind": "log",
+      "lag": 0,
+      "family": "shipping",
+      "daily": true
+    },
+    {
+      "name": "g20_leading",
+      "file": "macro/global_leading_indicators_monthly.csv",
+      "column": "g20_composite_leading_indicator",
+      "kind": "log",
+      "lag": 2,
+      "family": "europe",
+      "daily": false
+    },
+    {
+      "name": "usd_gbp",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "usd_gbp",
+      "kind": "log",
+      "lag": 0,
+      "family": "fx",
+      "daily": false
+    },
+    {
+      "name": "usd_idr",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "usd_idr",
+      "kind": "log",
+      "lag": 0,
+      "family": "fx",
+      "daily": false
+    },
+    {
+      "name": "usd_cdf",
+      "file": "macro/global_macro_monthly.csv",
+      "column": "usd_cdf",
+      "kind": "log",
+      "lag": 0,
+      "family": "fx",
+      "daily": false
+    },
+    {
+      "name": "india_10y",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "india_10y_yield",
+      "kind": "level",
+      "lag": 0,
+      "family": "rates",
+      "daily": false
+    },
+    {
+      "name": "india_call_rate",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "india_call_money_rate",
+      "kind": "level",
+      "lag": 0,
+      "family": "rates",
+      "daily": false
+    },
+    {
+      "name": "korea_call_rate",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "korea_call_money_rate",
+      "kind": "level",
+      "lag": 0,
+      "family": "rates",
+      "daily": false
+    },
+    {
+      "name": "indonesia_call_rate",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "indonesia_call_money_rate",
+      "kind": "level",
+      "lag": 0,
+      "family": "rates",
+      "daily": false
+    },
+    {
+      "name": "boj_rate",
+      "file": "macro/global_macro_monthly.csv",
+      "column": "boj_call_rate",
+      "kind": "level",
+      "lag": 0,
+      "family": "rates",
+      "daily": false
+    },
+    {
+      "name": "drc_policy_rate",
+      "file": "macro/global_macro_monthly.csv",
+      "column": "drc_policy_rate",
+      "kind": "level",
+      "lag": 0,
+      "family": "rates",
+      "daily": false
+    },
+    {
+      "name": "euro_area_hicp",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "euro_area_hicp",
+      "kind": "log",
+      "lag": 2,
+      "family": "europe",
+      "daily": false
+    },
+    {
+      "name": "euro_area_construction",
+      "file": "macro/global_macro_monthly.csv",
+      "column": "euro_area_construction_output",
+      "kind": "log",
+      "lag": 2,
+      "family": "europe",
+      "daily": false
+    },
+    {
+      "name": "japan_cpi",
+      "file": "macro/global_macro_monthly.csv",
+      "column": "japan_cpi",
+      "kind": "log",
+      "lag": 2,
+      "family": "asia",
+      "daily": false
+    },
+    {
+      "name": "japan_manufacturing",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "japan_manufacturing_growth",
+      "kind": "level",
+      "lag": 2,
+      "family": "asia",
+      "daily": false
+    },
+    {
+      "name": "indonesia_exports",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "indonesia_exports",
+      "kind": "log",
+      "lag": 2,
+      "family": "asia",
+      "daily": false
+    },
+    {
+      "name": "indonesia_reer",
+      "file": "macro/fred_macro_monthly.csv",
+      "column": "indonesia_reer",
+      "kind": "log",
+      "lag": 2,
+      "family": "asia",
+      "daily": false
+    },
+    {
+      "name": "indonesia_inflation",
+      "file": "macro/global_macro_monthly.csv",
+      "column": "indonesia_inflation_mom",
+      "kind": "level",
+      "lag": 2,
+      "family": "asia",
+      "daily": false
+    },
+    {
+      "name": "drc_inflation",
+      "file": "macro/global_macro_monthly.csv",
+      "column": "drc_inflation_mom",
+      "kind": "level",
+      "lag": 2,
+      "family": "mining_costs",
+      "daily": false
+    },
+    {
+      "name": "peru_wages",
+      "file": "mining/peru_copper_cost_drivers_monthly.csv",
+      "column": "peru_formal_private_income_pen",
+      "kind": "log",
+      "lag": 2,
+      "family": "mining_costs",
+      "daily": false
+    },
+    {
+      "name": "peru_power_tariff",
+      "file": "mining/peru_copper_cost_drivers_monthly.csv",
+      "column": "peru_industrial_electricity_tariff_index",
+      "kind": "log",
+      "lag": 2,
+      "family": "mining_costs",
+      "daily": false
+    },
+    {
+      "name": "idx_usa_sp500",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "usa_sp500",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_usa_dow_jones",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "usa_dow_jones",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_usa_nasdaq_composite",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "usa_nasdaq_composite",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_china_csi300",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "china_csi300",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_chile_ipsa",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "chile_ipsa",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_peru_bvl_general",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "peru_bvl_general",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_germany_dax",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "germany_dax",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_japan_nikkei225",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "japan_nikkei225",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_india_nifty50",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "india_nifty50",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_south_korea_kospi",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "south_korea_kospi",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_indonesia_jakarta_composite",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "indonesia_jakarta_composite",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_turkey_bist100",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "turkey_bist100",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_uk_ftse100",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "uk_ftse100",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_hong_kong_hang_seng",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "hong_kong_hang_seng",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_australia_asx200",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "australia_asx200",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_canada_tsx_composite",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "canada_tsx_composite",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "idx_poland_wig20",
+      "file": "equities/country_stock_indices_monthly.csv",
+      "column": "poland_wig20",
+      "kind": "log",
+      "lag": 0,
+      "family": "equity_index",
+      "daily": false
+    },
+    {
+      "name": "aurubis",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "germany_dax_aurubis",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "zijin",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "hong_kong_hang_seng_zijin_mining",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "jiangxi_copper",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "china_csi300_jiangxi_copper",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "lundin",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "canada_tsx_composite_lundin_mining",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "first_quantum",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "canada_tsx_composite_first_quantum_minerals",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "hudbay",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "canada_tsx_composite_hudbay_minerals",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "capstone",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "canada_tsx_composite_capstone_copper",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "hecla",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "usa_nyse_hecla_mining",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "mp_materials",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "usa_nyse_mp_materials",
+      "kind": "log",
+      "lag": 0,
+      "family": "copper_miners",
+      "daily": false
+    },
+    {
+      "name": "broadcom",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "usa_nasdaq_broadcom",
+      "kind": "log",
+      "lag": 0,
+      "family": "ai_datacenter",
+      "daily": false
+    },
+    {
+      "name": "schneider",
+      "file": "equities/copper_company_stocks_monthly.csv",
+      "column": "france_schneider_electric",
+      "kind": "log",
+      "lag": 0,
+      "family": "grid_cables",
+      "daily": false
+    },
+    {
+      "name": "tr_usd_try_monthly_average",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_usd_try_monthly_average",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_cpi_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_cpi_index",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_domestic_ppi_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_domestic_ppi_index",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_real_sector_confidence_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_real_sector_confidence_index",
+      "kind": "level",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_consumer_confidence_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_consumer_confidence_index",
+      "kind": "level",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_manufacturing_capacity_utilization_percent",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_manufacturing_capacity_utilization_percent",
+      "kind": "level",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_ppi_nonferrous_metals_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_ppi_nonferrous_metals_index",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_ppi_nonferrous_metal_ores_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_ppi_nonferrous_metal_ores_index",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_ppi_basic_metals_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_ppi_basic_metals_index",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_ppi_electrical_equipment_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_ppi_electrical_equipment_index",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_ppi_wire_cable_index",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_ppi_wire_cable_index",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_capacity_basic_metals_percent",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_capacity_basic_metals_percent",
+      "kind": "level",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_capacity_electrical_equipment_percent",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_capacity_electrical_equipment_percent",
+      "kind": "level",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_exports_usd",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_exports_usd",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "tr_imports_usd",
+      "file": "macro/turkey_monthly.csv",
+      "column": "turkey_imports_usd",
+      "kind": "log",
+      "lag": 1,
+      "family": "turkey",
+      "daily": false
+    },
+    {
+      "name": "newsh_impact_net",
+      "file": "derived/news_history_monthly.csv",
+      "column": "impact_net",
+      "kind": "level",
+      "lag": 0,
+      "family": "news_history",
+      "daily": false
+    },
+    {
+      "name": "newsh_up_share",
+      "file": "derived/news_history_monthly.csv",
+      "column": "up_share",
+      "kind": "level",
+      "lag": 0,
+      "family": "news_history",
+      "daily": false
+    },
+    {
+      "name": "newsh_down_share",
+      "file": "derived/news_history_monthly.csv",
+      "column": "down_share",
+      "kind": "level",
+      "lag": 0,
+      "family": "news_history",
+      "daily": false
+    },
+    {
+      "name": "newsh_supply_cut_share",
+      "file": "derived/news_history_monthly.csv",
+      "column": "supply_cut_share",
+      "kind": "level",
+      "lag": 0,
+      "family": "news_history",
+      "daily": false
+    },
+    {
+      "name": "newsh_log_count",
+      "file": "derived/news_history_monthly.csv",
+      "column": "log_count",
+      "kind": "level",
+      "lag": 0,
+      "family": "news_history",
+      "daily": false
     }
   ],
   "snapshot": {
@@ -817,6 +1542,6 @@
       }
     ]
   },
-  "panel_sha256": "06fb5911c87eb1286d01579f4491f54fb449e65cd52733386b4976dda1a945bb",
-  "runtime_seconds": 288.0
+  "panel_sha256": "9eb10f35caddc9a75bb1f543a46a1fcce1cdf5aff7b9cbead58c1170cd3ac185",
+  "runtime_seconds": 852.7
 }

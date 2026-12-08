@@ -18,14 +18,19 @@ def _month_index(values) -> pd.PeriodIndex:
     return pd.PeriodIndex(pd.to_datetime(pd.Series(values).astype(str), format="mixed"), freq="M")
 
 
+def path(rel: str):
+    """Raw files live in data/raw; files we build ourselves (derived/...) in data/derived."""
+    return C.ROOT / "data" / rel if rel.startswith("derived/") else C.DATA_RAW / rel
+
+
 def _read_daily(rel: str) -> pd.DataFrame:
-    d = pd.read_csv(C.DATA_RAW / rel, parse_dates=["date"]).sort_values("date")
+    d = pd.read_csv(path(rel), parse_dates=["date"]).sort_values("date")
     d["month"] = d["date"].dt.to_period("M")
     return d
 
 
 def _read_monthly(rel: str) -> pd.DataFrame:
-    d = pd.read_csv(C.DATA_RAW / rel)
+    d = pd.read_csv(path(rel))
     date_col = d.columns[0]
     d.index = _month_index(d[date_col])
     d = d.drop(columns=[date_col]).select_dtypes("number")

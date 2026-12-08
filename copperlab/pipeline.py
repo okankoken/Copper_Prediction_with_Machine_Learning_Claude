@@ -1,4 +1,4 @@
-"""End-to-end run at dekad resolution: data + news -> yearly tuning -> walk-forward -> forecast + input effects."""
+"""End-to-end run at dekad resolution: data + news -> tuning -> walk-forward (8 models) -> weighted forecast + correlations."""
 from __future__ import annotations
 
 import json
@@ -14,8 +14,14 @@ from joblib import Parallel, delayed
 from . import config as C
 from . import dekad as K
 from .data import build_panel
+from .combine import combine
+from .deep import run_block
 from .experts import run_origin, tune, tune_point
-from .features import broad_features, describe, own_features, sentiment_features, targets
+from .features import broad_features, own_features, sentiment_features, targets
+from .leadlag import analyze as leadlag
+from .newshist import build as build_news_history
+from .screen import candidates, describe as describe_candidate, parse as parse_candidate
+from .selected import Wide, run_origin_sel
 from .metrics import evaluate, pairwise
 from .news import dekad_sentiment, scored_headlines
 from .snapshot import sha256
@@ -29,42 +35,22 @@ def _git_commit() -> str:
         return "uncommitted"
 
 
-def effects_table(coef_hist: pd.DataFrame, latest: dict, p0: float) -> pd.DataFrame:
-    """Per input and horizon: today's contribution to the forecast (USD/t, ML average) and how
-    consistently the ElasticNet has assigned it the same sign across all backtest origins."""
-    rows = []
-    for h in C.DRIVER_HORIZONS:
-        hist = coef_hist[coef_hist["horizon"] == h]
-        piv = hist.pivot_table(index="origin", columns="feature", values="coef")
-        contrib = latest.get(h, {}).get("contrib", pd.Series(dtype=float))
-        last_coef = latest.get(h, {}).get("coef", pd.Series(dtype=float))
-        for feat in sorted(set(piv.columns) | set(contrib.index)):
-            key, label, fam = describe(feat)
-            col = piv[feat] if feat in piv else pd.Series(dtype=float)
-            used = col.dropna()
-            nz = used[used.abs() > 1e-10]
-            rows.append({
-                "horizon_dekads": h, "months": h // 3, "feature": feat, "series": key, "label": label,
-                "family": fam, "family_tr": C.FAMILY_TR.get(fam, fam),
-                "contribution_log": float(contrib.get(feat, 0.0)),
-                "contribution_usd": float(p0 * (np.exp(contrib.get(feat, 0.0)) - 1)),
-                "coef_latest": float(last_coef.get(feat, np.nan)),
-                "origins_seen": int(len(used)),
-                "selected_pct": float(len(nz) / len(used) * 100) if len(used) else np.nan,
-                "positive_pct": float((nz > 0).mean() * 100) if len(nz) else np.nan,
-                "mean_coef": float(used.mean()) if len(used) else np.nan,
-            })
-    t = pd.DataFrame(rows)
-    sel = t["selected_pct"].fillna(0) / 100
-    agree = (t["positive_pct"].fillna(50) - 50).abs() / 50
-    t["consistency"] = sel * agree
-    t["direction"] = np.where(t["positive_pct"] >= 50, "+", "-")
-    return t
+def selection_frequency(picks: pd.DataFrame) -> pd.DataFrame:
+    """How often each input series was among the screened inputs across all backtest origins."""
+    p = picks.copy()
+    p["series"] = p["feature"].map(lambda f: parse_candidate(f)[0])
+    n_orig = p.groupby("horizon")["origin"].nunique()
+    g = p.groupby(["horizon", "series"]).agg(origins=("origin", "nunique"), mean_corr=("corr", "mean")).reset_index()
+    g["selected_pct"] = g["origins"] / g["horizon"].map(n_orig) * 100
+    g["months"] = g["horizon"] / 3
+    g["label"] = g["series"].map(lambda n: C.SERIES_TR.get(n, n))
+    return g[g["horizon"].isin(C.DRIVER_HORIZONS)].sort_values(["horizon", "selected_pct"], ascending=[True, False])
 
 
 def run(run_date: date | None = None, allow_stale: bool = False, n_jobs: int = C.N_JOBS, log=print) -> dict:
     t0 = time.time()
     run_date = run_date or date.today()
+    build_news_history()
     cu, exo = build_panel(run_date, allow_stale=allow_stale)
     origin = int(cu.index[-1])
     news_d = dekad_sentiment(origin)
@@ -87,15 +73,29 @@ def run(run_date: date | None = None, allow_stale: bool = False, n_jobs: int = C
     for (T, h), p in zip(jobs, tuned):
         params.setdefault(T, {})[h] = p
 
-    log(f"walk-forward: {len(origins)} origins x {len(C.HORIZONS)} horizons")
-    hist = [t for t in origins if t != origin]
+    log(f"walk-forward (all inputs): {len(origins)} origins x {len(C.HORIZONS)} horizons")
     results = Parallel(n_jobs=n_jobs, batch_size=4)(
-        delayed(run_origin)(t, F, B, S, Y, params[tune_point(t)]) for t in hist)
-    last_records, latest = run_origin(origin, F, B, S, Y, params[tune_point(origin)], details=True)
-    preds = pd.DataFrame([r for rec, _ in results for r in rec] + last_records)
-    coef_hist = pd.DataFrame([{"origin": t, "horizon": h, "feature": f, "coef": c}
-                              for t, (_, inf) in zip(hist + [origin], results + [(None, latest)])
-                              for h, row in inf.items() for f, c in row["coef"].items()])
+        delayed(run_origin)(t, F, B, S, Y, params[tune_point(t)]) for t in origins)
+
+    log("walk-forward (correlation-screened inputs)")
+    W = Wide(F, candidates(exo, cu.index))
+    sel = Parallel(n_jobs=n_jobs, batch_size=2)(
+        delayed(run_origin_sel)(t, W, Y, details=(t == origin)) for t in origins)
+
+    log("walk-forward (deep learning, monthly re-training)")
+    blocks = [origins[i:i + 3] for i in range(0, len(origins), 3)]
+    if blocks and blocks[-1][-1] != origin:
+        blocks.append([origin])
+    deep = Parallel(n_jobs=n_jobs)(delayed(run_block)(b, W, Y) for b in blocks)
+
+    base = pd.DataFrame([r for rec, _ in results for r in rec] + [r for rec, _ in sel for r in rec]
+                        + [r for blk in deep for r in blk])
+    comb, weights = combine(base)
+    preds = pd.concat([base, comb], ignore_index=True)
+    picks = pd.DataFrame([r for _, pk in sel for r in pk])
+
+    log("lead-lag correlations")
+    ll_all, ll_summary = leadlag(origin)
 
     metrics = evaluate(preds, cu["price"])
     news_test = pairwise(preds, "enet_news", "enet")
@@ -124,7 +124,15 @@ def run(run_date: date | None = None, allow_stale: bool = False, n_jobs: int = C
     generated = datetime.now(timezone.utc).isoformat(timespec="seconds")
     out["generated_at_utc"] = generated
 
-    effects = effects_table(coef_hist, latest, p0)
+    w_now = weights[weights["origin"] == origin].pivot(index="horizon", columns="model", values="weight")
+    w_avg = weights.groupby(["horizon", "model"])["weight"].mean().unstack()
+    inputs_now = picks[picks["origin"] == origin].copy()
+    inputs_now["label"] = inputs_now["feature"].map(describe_candidate)
+    inputs_now["series"] = inputs_now["feature"].map(lambda f: parse_candidate(f)[0])
+    inputs_now["family"] = inputs_now["series"].map(lambda n: next((x.family for x in C.SERIES if x.name == n), ""))
+    inputs_now["family_tr"] = inputs_now["family"].map(lambda f: C.FAMILY_TR.get(f, f))
+    inputs_now["months"] = inputs_now["horizon"] / 3
+    freq = selection_frequency(picks)
     tuning = pd.DataFrame([{"tune_point": K.label(T), "horizon_dekads": h,
                             **{f"enet_{k}": v for k, v in p["enet"].items()},
                             **{f"lgbm_{k}": v for k, v in p["lgbm"].items()}}
@@ -141,7 +149,12 @@ def run(run_date: date | None = None, allow_stale: bool = False, n_jobs: int = C
     preds.assign(origin_label=preds["origin"].map(K.label)).to_csv(C.OUT / "backtest_predictions.csv", index=False)
     metrics.to_csv(C.OUT / "metrics_by_horizon.csv", index=False)
     news_test.to_csv(C.OUT / "news_value_test.csv", index=False)
-    effects.to_csv(C.OUT / "input_effects.csv", index=False)
+    w_now.to_csv(C.OUT / "model_weights_latest.csv")
+    w_avg.to_csv(C.OUT / "model_weights_average.csv")
+    inputs_now.to_csv(C.OUT / "model_inputs_latest.csv", index=False)
+    freq.to_csv(C.OUT / "input_selection_frequency.csv", index=False)
+    ll_all.to_csv(C.OUT / "leadlag_correlations.csv", index=False)
+    ll_summary.to_csv(C.OUT / "leadlag_summary.csv", index=False)
     tuning.to_csv(C.OUT / "tuning.csv", index=False)
     nd = news_d.copy()
     nd.insert(0, "label", [K.label(int(n)) for n in nd.index])
@@ -158,7 +171,7 @@ def run(run_date: date | None = None, allow_stale: bool = False, n_jobs: int = C
     write_catalog(heads, removed, news_d, panel.shape, {
         "model": {"backtest_origins": len(origins), "horizons": len(C.HORIZONS), "predictions": int(len(preds)),
                   "first_origin": K.label(origins[0]), "last_origin": K.label(origin),
-                  "training_start": K.label(int(F.dropna().index[0])), "inputs_macro": len(C.SERIES) * 2,
+                  "training_start": K.label(int(F.dropna().index[0])), "inputs_macro": len(C.SERIES) * 2, "inputs_screened": int(W.cand.shape[1]),
                   "inputs_copper": len(F.columns), "inputs_news": len(S.columns)}})
 
     snap = C.ROOT / "data" / "snapshot_manifest.json"
@@ -181,5 +194,5 @@ def run(run_date: date | None = None, allow_stale: bool = False, n_jobs: int = C
     (C.OUT / "run_manifest.json").write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
 
     from .report import write_report
-    write_report(out, metrics, news_test, effects, manifest)
+    write_report(out, metrics, news_test, w_now, ll_summary, manifest)
     return manifest

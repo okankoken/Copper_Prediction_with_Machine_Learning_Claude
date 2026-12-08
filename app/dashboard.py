@@ -9,7 +9,7 @@ st.set_page_config(page_title=APP_NAME, page_icon="🟠", layout="wide", initial
 page_setup()
 
 nav = st.navigation([st.Page("forecast_page.py", title="Tahmin", icon="📈", default=True),
-                     st.Page("drivers_page.py", title="Etkenler", icon="⚖️"),
+                     st.Page("correlation_page.py", title="Korelasyon", icon="🔗"),
                      st.Page("news_page.py", title="Haberler", icon="📰"),
                      st.Page("data_page.py", title="Veri kaynakları", icon="🗂️")])
 
@@ -22,7 +22,7 @@ with st.sidebar:
     for title, value in (("Son veri", man["forecast_origin_tr"]),
                          ("Son dönem ortalaması", f"{tr(man['origin_price_usd_t'])} USD/t"),
                          ("Güncelleme", man["generated_at_utc"][:16].replace("T", " ") + " UTC"),
-                         ("Model", "ElasticNet + LightGBM + haberli ElasticNet"),
+                         ("Model", "8 model: ElasticNet, ExtraTrees, LightGBM, MLP, GRU · isabete göre ağırlıklı"),
                          ("Haber verisi", f"{news[0][:7]} → {news[1][:7]}")):
         st.markdown(f'<div class="side-card"><b>{title}</b>{value}</div>', unsafe_allow_html=True)
     st.caption("⚠️ Analiz amaçlıdır, yatırım tavsiyesi değildir.")

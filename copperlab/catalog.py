@@ -24,18 +24,29 @@ PROVIDERS = {
     "epu": ("Economic Policy Uncertainty (Baker, Bloom, Davis)", "https://www.policyuncertainty.com/"),
     "gpr": ("Jeopolitik Risk Endeksi (Caldara, Iacoviello)", "https://www.matteoiacoviello.com/gpr.htm"),
     "yahoo": ("Yahoo Finance (hisse senetleri)", "https://finance.yahoo.com/"),
+    "yahoo_idx": ("Yahoo Finance / Investing.com (borsa endeksleri)", "https://finance.yahoo.com/"),
+    "westmetall": ("Westmetall (değerli metaller)", "https://www.westmetall.com/en/markdaten.php"),
+    "shfe": ("Şanghay Vadeli İşlemler Borsası (SHFE)", "https://www.shfe.com.cn/"),
+    "investing": ("Investing.com (Baltık kuru yük endeksi)", "https://www.investing.com/indices/baltic-dry"),
+    "portwatch": ("IMF PortWatch (liman trafiği)", "https://portwatch.imf.org/"),
+    "evds": ("TCMB EVDS (Türkiye verileri)", "https://evds2.tcmb.gov.tr/"),
+    "oecd": ("OECD – Bileşik öncü göstergeler", "https://www.oecd.org/en/data/indicators/composite-leading-indicator-cli.html"),
+    "newshist": ("Bakır haber başlıkları arşivi (2010+), kendi puanlamamız", ""),
 }
 FILE_PROVIDER = {
     "market/lme_copper_daily.csv": "lme", "market/lme_other_metals_daily.csv": "lme",
     "macro/fred_macro_monthly.csv": "fred", "market/worldbank_commodities_monthly.csv": "worldbank",
     "mining/peru_copper_cost_drivers_monthly.csv": "bcrp",
     "risk/economic_policy_uncertainty_monthly.csv": "epu", "risk/geopolitical_risk_monthly.csv": "gpr",
+    "market/palladium_daily.csv": "westmetall", C.SHFE: "shfe", C.PORT: "portwatch", C.TURKEY: "evds",
+    "shipping/baltic_dry_index_daily.csv": "investing", "macro/global_leading_indicators_monthly.csv": "oecd",
+    C.INDICES: "yahoo_idx", C.MINERS: "yahoo", C.NEWS_HISTORY_FILE: "newshist",
 }
 SERIES_PROVIDER = {"ecb_rate": "ecb", "japan_ppi": "boj", "japan_industrial_production": "meti"}
 
 
 def provider_of(s) -> str:
-    if s.file == C.STOCKS_FILE:
+    if s.file in (C.STOCKS_FILE, C.MINERS):
         return "yahoo"
     if s.name in SERIES_PROVIDER:
         return SERIES_PROVIDER[s.name]
