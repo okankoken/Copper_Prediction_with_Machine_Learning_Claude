@@ -22,66 +22,72 @@ for h, name in ((3, "1 ay sonra"), (9, "3 ay sonra"), (18, "6 ay sonra"), (36, "
 kpi_cards(cards)
 
 section("Geçmiş bakır fiyatı + 12 aylık tahmin",
-        "10 günlük dönem ortalamaları · ◆ tahminin aylık ortalaması · alttaki kaydırıcıyla dönemi seçebilirsiniz")
-panel = D["panel"].copy()
-panel["date"] = [K.end(int(n)) for n in panel["dekad"]]
-span = st.radio("Dönem", ["1Y", "3Y", "5Y", "10Y", "Tümü"], index=0, horizontal=True, label_visibility="collapsed")
-last_real = panel["date"].max()
+        "Geçmiş: aylık ortalama · tahmin: 10 günlük dönemler ve ◆ aylık ortalaması · "
+        "fare tekerleğiyle yakınlaştırın, sürükleyerek kaydırın")
+AYLAR_TAM = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim",
+             "Kasım", "Aralık"]
 
-# forecast monthly averages: day-weighted mean of each month's three 10-day periods (the current month
-# combines its actual first period with the forecast ones), shown as one diamond in mid-month
+# all 10-day periods (actual + forecast) with their length in days, for day-weighted monthly averages
+panel = D["panel"].copy()
 pts = pd.concat([pd.DataFrame({"dekad": panel["dekad"].astype(int), "price": panel["price"], "fc": False}),
                  pd.DataFrame({"dekad": [K.make(*map(int, p.split("-"))) for p in fc["period"]],
                                "price": fc["forecast_usd_t"], "fc": True})], ignore_index=True)
 pts["days"] = [(K.end(n) - K.start(n)).days + 1 for n in pts["dekad"]]
 pts["month"] = [K.start(n).to_period("M") for n in pts["dekad"]]
+pts["mid"] = [K.start(n) + (K.end(n) - K.start(n)) / 2 for n in pts["dekad"]]
 mon = pts.groupby("month").apply(lambda g: pd.Series({
     "avg": (g["price"] * g["days"]).sum() / g["days"].sum(), "fc": bool(g["fc"].any()),
-    "mixed": bool(g["fc"].any() and not g["fc"].all()), "n": len(g)}), include_groups=False)
-mon = mon[(mon["n"] == 3) & mon["fc"]]
-AYLAR_TAM = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim",
-             "Kasım", "Aralık"]
+    "real": bool((~g["fc"]).all()), "n": len(g)}), include_groups=False)
+mon["mid"] = [per.start_time + pd.Timedelta(days=14) for per in mon.index]
+mon["name"] = [f"{AYLAR_TAM[per.month - 1]} {per.year}" for per in mon.index]
+hist_m = mon[mon["real"]]                       # months made only of actual data
+fc_m = mon[mon["fc"] & (mon["n"] == 3)]         # forecast months (the current month mixes actual + forecast)
+fpts = pts[pts["fc"]]
 
 fig = go.Figure()
-fig.add_trace(go.Scatter(x=panel["date"], y=panel["price"], name="Gerçekleşen LME bakır", mode="lines",
-                         line=dict(color=TEAL, width=2.2), hovertemplate="Gerçekleşen: <b>%{y:,.0f} $</b><extra></extra>"))
-fig.add_trace(go.Scatter(x=[last_real, *fc["date"]], y=[p0, *fc["forecast_usd_t"]], name="10 günlük tahmin",
+fig.add_trace(go.Scatter(x=hist_m["mid"], y=hist_m["avg"], name="Gerçekleşen LME bakır (aylık ort.)",
+                         mode="lines", line=dict(color=TEAL, width=2.4), text=hist_m["name"],
+                         hovertemplate="%{text} ortalaması: <b>%{y:,.0f} $</b><extra></extra>"))
+# forecast: starts from the last actual month so the line is continuous
+x0, y0 = hist_m["mid"].iloc[-1], hist_m["avg"].iloc[-1]
+fig.add_trace(go.Scatter(x=[x0, *fpts["mid"]], y=[y0, *fpts["price"]], name="10 günlük tahmin",
                          mode="lines+markers", line=dict(color=COPPER, width=2.5, dash="dash"),
-                         marker=dict(size=5, color=COPPER), text=["son gerçekleşen", *fc["period_tr"]],
+                         marker=dict(size=5, color=COPPER), text=[hist_m["name"].iloc[-1] + " ortalaması", *fc["period_tr"]],
                          hovertemplate="Tahmin (%{text}): <b>%{y:,.0f} $</b><extra></extra>"))
-fig.add_trace(go.Scatter(x=[per.start_time + pd.Timedelta(days=14) for per in mon.index], y=mon["avg"],
-                         name="Aylık tahmin ortalaması", mode="markers",
+fig.add_trace(go.Scatter(x=fc_m["mid"], y=fc_m["avg"], name="Aylık tahmin ortalaması", mode="markers",
                          marker=dict(symbol="diamond", size=10, color=NAVY, line=dict(color="white", width=1)),
-                         text=[f"{AYLAR_TAM[per.month - 1]} {per.year} ortalaması" + (" (gerçek + tahmin)" if r.mixed else "")
-                               for per, r in mon.iterrows()],
-                         hovertemplate="%{text}: <b>%{y:,.0f} $</b><extra></extra>"))
-fig.add_vline(x=last_real, line_dash="dot", line_color=COPPER, line_width=1.5)
+                         text=fc_m["name"], hovertemplate="%{text} ortalaması: <b>%{y:,.0f} $</b><extra></extra>"))
+fig.add_vline(x=K.end(int(panel["dekad"].iloc[-1])), line_dash="dot", line_color=COPPER, line_width=1.5)
 for idx, txt, color, ay in ((fc["forecast_usd_t"].idxmax(), "Tahmin zirvesi", UP, -38),
                             (fc["forecast_usd_t"].idxmin(), "Tahmin dibi", DOWN, 38)):
-    r = fc.loc[idx]
+    r = fpts.iloc[idx]
     ax = -70 if idx >= len(fc) - 6 else 0      # keep labels near the right edge inside the plot
-    fig.add_annotation(x=r["date"], y=r["forecast_usd_t"], showarrow=True, arrowhead=2, ax=ax, ay=ay,
-                       text=f"{txt}: <b>{tr(r['forecast_usd_t'])} $</b>", font=dict(size=10, color=color),
+    fig.add_annotation(x=r["mid"], y=r["price"], showarrow=True, arrowhead=2, ax=ax, ay=ay,
+                       text=f"{txt}: <b>{tr(r['price'])} $</b>", font=dict(size=10, color=color),
                        bgcolor="rgba(255,255,255,0.9)", bordercolor=color, borderwidth=1)
 
-years = {"1Y": 1, "3Y": 3, "5Y": 5, "10Y": 10}.get(span)
-x0 = last_real - pd.DateOffset(years=years) if years else panel["date"].min()
-x1 = fc["date"].max() + pd.Timedelta(days=20)
-view = pd.concat([panel.loc[panel["date"] >= x0, "price"], fc["forecast_usd_t"]])
-pad = (view.max() - view.min()) * 0.12
-fig.update_xaxes(range=[x0, x1], rangeslider=dict(visible=True, thickness=0.08, bgcolor="#eef3f8"),
+end = fpts["mid"].max() + pd.Timedelta(days=45)
+fig.update_xaxes(range=[end - pd.DateOffset(years=5), end],
+                 rangeselector=dict(buttons=[dict(count=1, label="1Y", step="year", stepmode="backward"),
+                                             dict(count=3, label="3Y", step="year", stepmode="backward"),
+                                             dict(count=5, label="5Y", step="year", stepmode="backward"),
+                                             dict(count=10, label="10Y", step="year", stepmode="backward"),
+                                             dict(step="all", label="Tümü")],
+                                    x=0, y=1.0, yanchor="bottom", bgcolor="#f4f7fb", activecolor="#dbe4ef",
+                                    font=dict(size=11)),
+                 rangeslider=dict(visible=True, thickness=0.08, bgcolor="#eef3f8"),
                  showgrid=True, gridcolor="rgba(100,116,139,0.10)")
-fig.update_yaxes(title_text="USD / ton", tickformat=",.0f", range=[view.min() - pad, view.max() + pad])
-fig = style(fig, 520)
-# legend top-left so it never sits under Plotly's toolbar (top-right); a new period button resets the zoom
-fig.update_layout(legend=dict(orientation="h", y=1.02, yanchor="bottom", x=0, xanchor="left"),
-                  hovermode="x unified", hoverdistance=60, spikedistance=-1, dragmode=False,
+# the vertical axis spans all data (from ~4,000 USD/t in 2009), so moves are seen at their true scale
+fig.update_yaxes(title_text="USD / ton", tickformat=",.0f", autorange=True, rangemode="normal")
+fig = style(fig, 540)
+fig.update_layout(legend=dict(orientation="h", y=1.10, yanchor="bottom", x=0, xanchor="left"),
+                  hovermode="x unified", hoverdistance=60, spikedistance=-1, dragmode="pan",
                   hoverlabel=dict(bgcolor="white", font_size=12, bordercolor="#dfe7f1"),
-                  margin=dict(l=8, r=8, t=56, b=8), uirevision=span)
+                  margin=dict(l=8, r=8, t=80, b=8), uirevision="forecast")
 fig.update_xaxes(showspikes=True, spikemode="across", spikesnap="cursor", spikethickness=1,
                  spikedash="dot", spikecolor="#94a3b8", hoverformat="%d %b %Y")
 with st.container(border=True):
-    st.plotly_chart(fig, width="stretch", config={"displaylogo": False,
+    st.plotly_chart(fig, width="stretch", config={"displaylogo": False, "scrollZoom": True,
                                                   "modeBarButtonsToRemove": ["lasso2d", "select2d", "autoScale2d"]})
 
 # ---------------------------------------------------------------- the 10-day periods, made visible
