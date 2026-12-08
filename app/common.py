@@ -73,7 +73,8 @@ def load(stamp: float) -> dict:
                  "effects": "input_effects.csv", "newstest": "news_value_test.csv",
                  "headlines": "news_headlines_recent.csv", "headcounts": "news_headlines_monthly_counts.csv",
                  "filter": "news_filter_summary.csv", "catalog": "data_catalog.csv",
-                 "catalog_cu": "data_catalog_copper.csv"}.items():
+                 "catalog_cu": "data_catalog_copper.csv", "analogs": "analog_paths.csv",
+                 "analog_info": "analog_summary.csv"}.items():
         try:
             d[k] = pd.read_csv(OUT / f)
         except (FileNotFoundError, pd.errors.EmptyDataError):
@@ -90,7 +91,7 @@ def data() -> dict:
     if not (OUT / "forecast_latest.csv").exists():
         st.error("Çıktı yok. Önce `./run.sh` çalıştırın.")
         st.stop()
-    return load((OUT / "forecast_latest.csv").stat().st_mtime)
+    return load(max(f.stat().st_mtime for f in OUT.glob("*") if f.is_file()))   # any new output refreshes
 
 
 def page_setup():

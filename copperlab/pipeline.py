@@ -142,6 +142,10 @@ def run(run_date: date | None = None, allow_stale: bool = False, n_jobs: int = C
     metrics.to_csv(C.OUT / "metrics_by_horizon.csv", index=False)
     news_test.to_csv(C.OUT / "news_value_test.csv", index=False)
     effects.to_csv(C.OUT / "input_effects.csv", index=False)
+    from .analogs import find as find_analogs
+    a_paths, a_info = find_analogs(cu, F, origin)
+    a_paths.to_csv(C.OUT / "analog_paths.csv", index=False)
+    a_info.to_csv(C.OUT / "analog_summary.csv", index=False)
     tuning.to_csv(C.OUT / "tuning.csv", index=False)
     nd = news_d.copy()
     nd.insert(0, "label", [K.label(int(n)) for n in nd.index])
